@@ -304,6 +304,7 @@ impl State {
                         seat,
                         None,
                         matches!(x, Action::MoveToWorkspace(_)),
+                        true,
                     );
                 }
             }
@@ -331,6 +332,7 @@ impl State {
                         seat,
                         None,
                         matches!(x, Action::MoveToLastWorkspace),
+                        true,
                     );
                 }
             }
@@ -380,6 +382,7 @@ impl State {
                             seat,
                             None,
                             matches!(x, Action::MoveToNextWorkspace),
+                            true,
                         );
                     }
                     Ok(None) => {}
@@ -463,6 +466,7 @@ impl State {
                             seat,
                             None,
                             matches!(x, Action::MoveToPreviousWorkspace),
+                            true,
                         );
                     }
                     Ok(None) => {}
@@ -550,7 +554,7 @@ impl State {
                         std::mem::drop(shell);
 
                         let update_cursor = self.common.config.cosmic_conf.cursor_follows_focus;
-                        Shell::set_focus(self, new_target.as_ref(), seat, None, update_cursor);
+                        Shell::set_focus(self, new_target.as_ref(), seat, None, update_cursor, true);
 
                         if let Some(ptr) = seat.get_pointer() {
                             // Update cursor position if `set_focus` didn't already
@@ -626,7 +630,7 @@ impl State {
 
                     if let Ok(Some((target, new_pos))) = res {
                         std::mem::drop(shell);
-                        Shell::set_focus(self, Some(&target), seat, None, is_move_action);
+                        Shell::set_focus(self, Some(&target), seat, None, is_move_action, true);
                         if let Some(ptr) = seat.get_pointer() {
                             ptr.motion(
                                 self,
@@ -773,7 +777,7 @@ impl State {
                     }
                     FocusResult::Handled => {}
                     FocusResult::Some(target) => {
-                        Shell::set_focus(self, Some(&target), seat, None, true);
+                        Shell::set_focus(self, Some(&target), seat, None, true, true);
                     }
                 }
             }
@@ -829,7 +833,7 @@ impl State {
                         )
                     }
                     MoveResult::ShiftFocus(shift) => {
-                        Shell::set_focus(self, Some(&shift), seat, None, true);
+                        Shell::set_focus(self, Some(&shift), seat, None, true, true);
                     }
                     _ => {
                         let current_output = seat.active_output();
@@ -906,7 +910,7 @@ impl State {
                             &self.common.event_loop_handle,
                         ) {
                             std::mem::drop(shell);
-                            Shell::set_focus(self, Some(&target), seat, Some(serial), true);
+                            Shell::set_focus(self, Some(&target), seat, Some(serial), true, true);
                         }
                     }
                     Some(KeyboardFocusTarget::Fullscreen(surface)) => {
@@ -914,7 +918,7 @@ impl State {
                             shell.unfullscreen_request(&surface, &self.common.event_loop_handle)
                         {
                             std::mem::drop(shell);
-                            Shell::set_focus(self, Some(&target), seat, Some(serial), true);
+                            Shell::set_focus(self, Some(&target), seat, Some(serial), true, true);
                         }
                     }
                     _ => {}
@@ -951,7 +955,7 @@ impl State {
                     .write()
                     .toggle_stacking_focused(seat, &self.common.event_loop_handle);
                 if let Some(new_focus) = res {
-                    Shell::set_focus(self, Some(&new_focus), seat, Some(serial), false);
+                    Shell::set_focus(self, Some(&new_focus), seat, Some(serial), false, true);
                 }
             }
 

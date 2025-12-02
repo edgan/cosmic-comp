@@ -931,6 +931,7 @@ impl Drop for MoveGrab {
                     &seat,
                     Some(serial),
                     false,
+                    true,
                 )
             }
         });

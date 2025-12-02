@@ -177,6 +177,8 @@ impl Shell {
     /// Set the keyboard focus to the given target
     /// Note: `update_cursor` is used to determine whether to update the pointer location if cursor_follows_focus is enabled
     /// if the focus change was due to a pointer event, this should be set to false
+    /// Note: `should_raise` is used to determine whether to raise the window in the stacking order
+    /// if false, the window will receive keyboard focus but won't be raised above other windows
     #[profiling::function]
     pub fn set_focus(
         state: &mut State,
@@ -184,6 +186,7 @@ impl Shell {
         seat: &Seat<State>,
         serial: Option<Serial>,
         update_cursor: bool,
+        should_raise: bool,
     ) {
         let focus_target = match target {
             Some(KeyboardFocusTarget::Element(mapped)) => Some(FocusTarget::Window(mapped.clone())),
@@ -194,12 +197,16 @@ impl Shell {
         };
 
         if let Some(target) = focus_target {
-            state.common.shell.write().append_focus_stack(target, seat);
+            if should_raise {
+                state.common.shell.write().append_focus_stack(target, seat);
+            }
         }
 
         update_focus_state(seat, target, state, serial, update_cursor);
 
-        state.common.shell.write().update_active();
+        if should_raise {
+            state.common.shell.write().update_active();
+        }
     }
 
     pub fn append_focus_stack(&mut self, target: impl Into<FocusTarget>, seat: &Seat<State>) {

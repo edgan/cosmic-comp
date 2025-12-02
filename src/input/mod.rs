@@ -446,12 +446,14 @@ impl State {
                                         //takes this function to run
                                         state.common.pointer_focus_state = None;
 
+                                        let should_raise = state.common.config.cosmic_conf.raise_on_focus;
                                         Shell::set_focus(
                                             state,
                                             target.as_ref(),
                                             &seat,
                                             Some(SERIAL_COUNTER.next_serial()),
                                             false,
+                                            should_raise,
                                         );
 
                                         TimeoutAction::Drop
@@ -834,7 +836,7 @@ impl State {
                                 }
                             }
 
-                            Shell::set_focus(self, Some(&target), &seat, Some(serial), false);
+                            Shell::set_focus(self, Some(&target), &seat, Some(serial), false, true);
                         }
                     }
                 } else {
@@ -1951,7 +1953,7 @@ impl State {
                             ) {
                                 let seat = seat.clone();
                                 self.common.event_loop_handle.insert_idle(move |state| {
-                                    Shell::set_focus(state, Some(&focus), &seat, None, true);
+                                    Shell::set_focus(state, Some(&focus), &seat, None, true, true);
                                 });
                             }
                             old_workspace.refresh_focus_stack();
@@ -1968,7 +1970,7 @@ impl State {
                         std::mem::drop(spaces);
                         let seat = seat.clone();
                         self.common.event_loop_handle.insert_idle(move |state| {
-                            Shell::set_focus(state, Some(&focus), &seat, None, true);
+                            Shell::set_focus(state, Some(&focus), &seat, None, true, true);
                         });
                     }
                     workspace.refresh_focus_stack();
@@ -2004,7 +2006,7 @@ impl State {
                             ) {
                                 let seat = seat.clone();
                                 self.common.event_loop_handle.insert_idle(move |state| {
-                                    Shell::set_focus(state, Some(&focus), &seat, None, true);
+                                    Shell::set_focus(state, Some(&focus), &seat, None, true, true);
                                 });
                             }
                             old_workspace.refresh_focus_stack();

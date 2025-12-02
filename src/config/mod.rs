@@ -909,6 +909,12 @@ fn config_changed(config: cosmic_config::Config, keys: Vec<String>, state: &mut 
                     state.common.config.cosmic_conf.focus_follows_cursor_delay = new;
                 }
             }
+            "raise_on_focus" => {
+                let new = get_config::<bool>(&config, "raise_on_focus");
+                if new != state.common.config.cosmic_conf.raise_on_focus {
+                    state.common.config.cosmic_conf.raise_on_focus = new;
+                }
+            }
             "edge_snap_threshold" => {
                 let new = get_config::<u32>(&config, "edge_snap_threshold");
                 if new != state.common.config.cosmic_conf.edge_snap_threshold {

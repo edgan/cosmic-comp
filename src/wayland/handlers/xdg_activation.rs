@@ -195,6 +195,7 @@ impl XdgActivationHandler for State {
                         &seat,
                         None,
                         false,
+                        true,
                     );
                 } else if let Some((workspace, _)) = shell.workspace_for_surface(&surface) {
                     let current_workspace = shell.active_space(&current_output).unwrap();
@@ -211,7 +212,7 @@ impl XdgActivationHandler for State {
                         };
 
                         std::mem::drop(shell);
-                        Shell::set_focus(self, Some(&target), &seat, None, false);
+                        Shell::set_focus(self, Some(&target), &seat, None, false, true);
                     } else {
                         if let Some(surface) = shell
                             .workspaces
